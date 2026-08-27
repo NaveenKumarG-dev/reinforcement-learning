@@ -1,18 +1,19 @@
-
 from environment import GridWorld
+from agent import RandomAgent
 
 env = GridWorld()
+agent = RandomAgent()
 
-print(env.agent_position)
+state = env.reset()
+done = False
 
-env.action(0)
-print(env.agent_position)
+while not done:
+    action = agent.choose_action()
 
-env.action(1)
-print(env.agent_position)
+    state, reward, done = env.action(action)
 
-env.action(2)
-print(env.agent_position)
-
-env.action(3)
-print(env.agent_position)
+    print("Position:", state)
+    print("Action:", action)
+    print("Reward:", reward)
+    print("Done:", done)
+    print("=" * 20)

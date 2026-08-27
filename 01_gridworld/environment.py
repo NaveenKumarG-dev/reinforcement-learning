@@ -5,7 +5,7 @@ class GridWorld:
         self.goal_position = [0, 4]
         self.obstacle_positions = [[1, 1], [1, 2]]
 
-    def action(self, direction) -> None:
+    def action(self,direction:int):
         """
         RIGHT = 0
         LEFT = 1
@@ -13,23 +13,37 @@ class GridWorld:
         DOWN = 3
         """
 
-        row, column = self.agent_position
-        
-
         if direction == 0:
-            if column < self.grid_size[1] - 1:
-                self.agent_position[1] += 1
+            self.next_state = [self.agent_position[0], self.agent_position[1] + 1]
 
         elif direction == 1:
-            if column > 0:
-                self.agent_position[1] -= 1
+            self.next_state = [self.agent_position[0], self.agent_position[1] - 1]
 
         elif direction == 2:
-            if row > 0:
-                self.agent_position[0] -= 1
+            self.next_state = [self.agent_position[0] - 1, self.agent_position[1]]
 
         elif direction == 3:
-            if row < self.grid_size[0] - 1:
-                self.agent_position[0] += 1
-        else:
-            pass
+            self.next_state = [self.agent_position[0] + 1, self.agent_position[1]]
+
+        if (
+            self.next_state[0] < 0
+            or self.next_state[0] >= self.grid_size[0]
+            or self.next_state[1] < 0
+            or self.next_state[1] >= self.grid_size[1]
+        ):
+            return self.agent_position, -1, False
+
+        if self.next_state in self.obstacle_positions:
+            return self.agent_position, -10, False
+
+        self.agent_position = self.next_state
+
+        if self.agent_position == self.goal_position:
+            return self.agent_position, 10, True
+
+        return self.agent_position, -1, False
+
+
+    def reset(self) -> list[int]:
+        self.agent_position = [2, 0]
+        return self.agent_position
