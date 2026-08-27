@@ -1,5 +1,5 @@
 from environment import GridWorld
-from agent import RandomAgent
+from agent import RandomAgent,QLearningAgent
 
 env = GridWorld()
 agent = RandomAgent()
@@ -39,3 +39,14 @@ for episode_data in episodes_data:
 print("Average Steps:",total_steps/100)
 print("Average Reward:",total_rewards/100)
 print("Success Rate:", successful_episodes / 100 * 100, "%")
+
+agent = QLearningAgent()
+
+agent.update(
+    current_state=(2, 0),
+    action=0,
+    reward=-1,
+    next_state=(2, 1)
+)
+
+print(agent.q_table[(2, 0)].right)

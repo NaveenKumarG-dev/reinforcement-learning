@@ -34,8 +34,38 @@ class QLearningAgent:
         DOWN = 3
         """
 
-        q_value = self.q_table[(current_state)]
-
-        direction = [q_value.right,q_value.left,q_value.up,q_value.down]
+        q_current = self.q_table[(current_state)]
+        direction = [q_current.right,q_current.left,q_current.up,q_current.down]
 
         return direction.index(max(direction))
+
+    def update(self, current_state, action, reward, next_state):
+        q_next = self.q_table[next_state]
+        q_current = self.q_table[current_state]
+
+        max_Q = max([
+            q_next.right,
+            q_next.left,
+            q_next.up,
+            q_next.down
+        ])
+
+        if action == 0:
+            q_current.right += self.learning_rate * (
+                reward + self.discount_factor * max_Q - q_current.right
+            )
+
+        elif action == 1:
+            q_current.left += self.learning_rate * (
+                reward + self.discount_factor * max_Q - q_current.left
+            )
+
+        elif action == 2:
+            q_current.up += self.learning_rate * (
+                reward + self.discount_factor * max_Q - q_current.up
+            )
+
+        elif action == 3:
+            q_current.down += self.learning_rate * (
+                reward + self.discount_factor * max_Q - q_current.down
+            )
