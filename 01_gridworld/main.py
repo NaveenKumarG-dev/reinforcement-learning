@@ -4,16 +4,38 @@ from agent import RandomAgent
 env = GridWorld()
 agent = RandomAgent()
 
-state = env.reset()
-done = False
+episodes_data = []
+successful_episodes = 0
 
-while not done:
-    action = agent.choose_action()
+for episode in range(1,101):
+    done = False
+    steps = 0
+    total_reward = 0
+    state = env.reset()
+    
+    while not done:
+        steps+=1
+        action = agent.choose_action()
+        state, reward, done = env.action(action)
+        total_reward+=reward
+    if state == env.goal_position:
+        successful_episodes += 1
 
-    state, reward, done = env.action(action)
+    episode_data = {
+        'episode' : episode,
+        'steps' : steps,
+        'reward' : total_reward
+    }
 
-    print("Position:", state)
-    print("Action:", action)
-    print("Reward:", reward)
-    print("Done:", done)
-    print("=" * 20)
+    episodes_data.append(episode_data)
+
+total_steps = 0
+total_rewards = 0
+
+for episode_data in episodes_data:
+    total_steps+=episode_data['steps']
+    total_rewards+=episode_data['reward']
+
+print("Average Steps:",total_steps/100)
+print("Average Reward:",total_rewards/100)
+print("Success Rate:", successful_episodes / 100 * 100, "%")
