@@ -26,7 +26,7 @@ class QLearningAgent:
             for j in range(5):
                 self.q_table[(i, j)] = QTable((i, j))
 
-    def choose_action(self,current_state):
+    def choose_action(self,current_state,epsilon):
         """
         RIGHT = 0
         LEFT = 1
@@ -34,38 +34,47 @@ class QLearningAgent:
         DOWN = 3
         """
 
-        q_current = self.q_table[(current_state)]
+        q_current = self.q_table[tuple(current_state)]
         direction = [q_current.right,q_current.left,q_current.up,q_current.down]
+        random_num = random.random()
 
+        if random_num<epsilon:
+            return random.randrange(0,4)
+        
         return direction.index(max(direction))
 
-    def update(self, current_state, action, reward, next_state):
-        q_next = self.q_table[next_state]
-        q_current = self.q_table[current_state]
+    def update(self, current_state, action, reward, next_state, done):
+        q_next = self.q_table[tuple(next_state)]
+        q_current = self.q_table[tuple(current_state)]
 
-        max_Q = max([
-            q_next.right,
-            q_next.left,
-            q_next.up,
-            q_next.down
-        ])
+        if done:
+            target = reward
+        else:
+            max_Q = max([
+                q_next.right,
+                q_next.left,
+                q_next.up,
+                q_next.down
+            ])
+
+            target = reward + self.discount_factor * max_Q
 
         if action == 0:
             q_current.right += self.learning_rate * (
-                reward + self.discount_factor * max_Q - q_current.right
+                target - q_current.right
             )
 
         elif action == 1:
             q_current.left += self.learning_rate * (
-                reward + self.discount_factor * max_Q - q_current.left
+                target - q_current.left
             )
 
         elif action == 2:
             q_current.up += self.learning_rate * (
-                reward + self.discount_factor * max_Q - q_current.up
+                target - q_current.up
             )
 
         elif action == 3:
             q_current.down += self.learning_rate * (
-                reward + self.discount_factor * max_Q - q_current.down
+                target - q_current.down
             )
