@@ -48,6 +48,8 @@ for episode in range(1,episodes+1):
     episodes_data.append(episode_data)
 
 print("="*30)
+print("QLearning Agent")
+print("="*30)
 print("Training Completed")
 print("Final Epsilon:",epsilon)
 
@@ -58,7 +60,6 @@ for episode_data in episodes_data:
     total_steps+=episode_data['steps']
     total_rewards+=episode_data['reward']
 
-print("="*30)
 print("Average Steps:",total_steps/episodes)
 print("Average Reward:",total_rewards/episodes)
 print("Success Rate:", successful_episodes / episodes *100, "%")
@@ -67,3 +68,35 @@ print("="*30)
 print("State | Right | Left | Up | Down")
 for row in list(agent.q_table.values()):
     print(f"{row.state} | {row.right:.2f} | {row.left:.2f} | {row.up:.2f} | {row.down:.2f}")
+
+
+random_agent = RandomAgent()
+
+
+total_rewards = 0
+successful_episodes = 0
+total_steps = 0
+for episode in range(1, episodes+1):
+
+    env.reset() 
+    done = False
+    steps=0
+    
+    while not done and max_steps>steps:
+        action = random_agent.choose_action()
+        current_state,reward,done = env.action(action)
+        steps+=1
+        total_rewards+=reward
+        if done:
+            successful_episodes+=1
+
+    total_steps+=steps
+
+print("="*30)
+print("Random Agent")
+print("="*30)
+print("Average Steps:",total_steps/episodes)
+print("Average Reward:",total_rewards/episodes)
+print("Success Rate:", successful_episodes / episodes *100, "%")
+print("="*30)
+    
