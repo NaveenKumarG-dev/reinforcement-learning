@@ -1,5 +1,5 @@
 import random
-
+from environment import GridWorld
 class RandomAgent:
 
     def choose_action(self) -> int:
@@ -78,3 +78,31 @@ class QLearningAgent:
             q_current.down += self.learning_rate * (
                 target - q_current.down
             )
+
+    def get_policy(self):
+        env = GridWorld()
+        
+        table = self.q_table
+
+        for i in range(env.grid_size[0]):
+            for j in range(env.grid_size[1]):
+                if list(table[(i,j)].state) in env.obstacle_positions:
+                    print("X",end=" ")
+                    continue
+
+                if list(table[(i,j)].state) == env.goal_position:
+                    print("G",end=" ")
+                    continue
+                
+                q_values = [table[(i,j)].right,table[(i,j)].left,table[(i,j)].up,table[(i,j)].down]
+                index = q_values.index(max(q_values))
+
+                if index == 0:
+                    print("➡️",end=" ")
+                elif index == 1:
+                    print("⬅️",end=" ")
+                elif index == 2:
+                    print("⬆️",end=" ")
+                else:
+                    print("⬇️",end=" ")
+            print()
